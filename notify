@@ -1,0 +1,489 @@
+Notification System - Full README
+📌 Project Overview
+
+The Notification System is a full-stack web application developed using modern MERN stack technologies. The application allows users to create, manage, view, and delete notifications through a responsive and user-friendly interface.
+
+The frontend is developed using React.js and Tailwind CSS, while the backend is built using Node.js, Express.js, and MongoDB with Mongoose for database management.
+
+The system provides REST API functionality for handling notification data and supports seamless communication between frontend and backend.
+
+🚀 Technologies Used
+Frontend
+React.js
+Tailwind CSS
+JavaScript
+Axios / Fetch API
+Backend
+Node.js
+Express.js
+Mongoose
+Nodemon
+Dotenv
+Database
+MongoDB
+Mongoose
+📂 Project Structure
+notification-system/
+│
+├── backend/
+│   ├── config/
+│   │   └── db.js
+│   │
+│   ├── controllers/
+│   │   └── notificationController.js
+│   │
+│   ├── models/
+│   │   └── notificationModel.js
+│   │
+│   ├── routes/
+│   │   └── notificationRoutes.js
+│   │
+│   ├── .env
+│   ├── server.js
+│   └── package.json
+│
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── NotificationCard.jsx
+│   │   │   └── NotificationForm.jsx
+│   │   │
+│   │   ├── pages/
+│   │   │   └── Home.jsx
+│   │   │
+│   │   ├── services/
+│   │   │   └── api.js
+│   │   │
+│   │   ├── App.jsx
+│   │   ├── main.jsx
+│   │   └── index.css
+│   │
+│   └── package.json
+│
+└── README.md
+⚙️ Installation
+1️⃣ Clone Repository
+git clone <repository-url>
+2️⃣ Navigate to Project Folder
+cd notification-system
+📦 Install Backend Dependencies
+cd backend
+
+npm install express mongoose dotenv
+npm install --save-dev nodemon
+📦 Install Frontend Dependencies
+cd frontend
+
+npm install
+npm install axios
+npm install -D tailwindcss postcss autoprefixer
+🎨 Tailwind CSS Setup
+
+Initialize Tailwind CSS:
+
+npx tailwindcss init -p
+Configure tailwind.config.js
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: [
+    "./index.html",
+    "./src/**/*.{js,ts,jsx,tsx}",
+  ],
+  theme: {
+    extend: {},
+  },
+  plugins: [],
+}
+Add Tailwind Directives in index.css
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+🔐 Environment Variables
+
+Create .env inside backend folder:
+
+PORT=3000
+MONGO_URI=your_mongodb_connection_string
+🛢️ MongoDB Database Configuration
+
+This project uses MongoDB as the database.
+
+Create config/db.js
+
+const mongoose = require('mongoose');
+
+const connectDB = async () => {
+
+    try {
+
+        await mongoose.connect(process.env.MONGO_URI);
+
+        console.log("MongoDB Connected");
+
+    } catch (error) {
+
+        console.log(error);
+
+        process.exit(1);
+    }
+};
+
+module.exports = connectDB;
+🧩 Notification Schema
+
+Create models/notificationModel.js
+
+const mongoose = require('mongoose');
+
+const notificationSchema = new mongoose.Schema({
+
+    title: {
+        type: String,
+        required: true
+    },
+
+    message: {
+        type: String,
+        required: true
+    },
+
+    status: {
+        type: String,
+        default: "unread"
+    }
+
+}, {
+    timestamps: true
+});
+
+module.exports = mongoose.model(
+    "Notification",
+    notificationSchema
+);
+🎮 Controller
+
+Create controllers/notificationController.js
+
+const Notification = require('../models/notificationModel');
+
+const createNotification = async (req, res) => {
+
+    try {
+
+        const notification = await Notification.create(req.body);
+
+        res.status(201).json(notification);
+
+    } catch (error) {
+
+        res.status(500).json({
+            message: error.message
+        });
+    }
+};
+
+const getNotifications = async (req, res) => {
+
+    try {
+
+        const notifications = await Notification.find();
+
+        res.status(200).json(notifications);
+
+    } catch (error) {
+
+        res.status(500).json({
+            message: error.message
+        });
+    }
+};
+
+const deleteNotification = async (req, res) => {
+
+    try {
+
+        await Notification.findByIdAndDelete(req.params.id);
+
+        res.status(200).json({
+            message: "Notification Deleted"
+        });
+
+    } catch (error) {
+
+        res.status(500).json({
+            message: error.message
+        });
+    }
+};
+
+module.exports = {
+    createNotification,
+    getNotifications,
+    deleteNotification
+};
+🛣️ Routes
+
+Create routes/notificationRoutes.js
+
+const express = require('express');
+
+const router = express.Router();
+
+const {
+    createNotification,
+    getNotifications,
+    deleteNotification
+} = require('../controllers/notificationController');
+
+router.post('/create', createNotification);
+
+router.get('/all', getNotifications);
+
+router.delete('/delete/:id', deleteNotification);
+
+module.exports = router;
+🖥️ Backend Server
+
+Create server.js
+
+const express = require('express');
+const dotenv = require('dotenv');
+const connectDB = require('./config/db');
+
+dotenv.config();
+
+connectDB();
+
+const app = express();
+
+app.use(express.json());
+
+app.use(
+    '/api/notifications',
+    require('./routes/notificationRoutes')
+);
+
+const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+});
+🌐 API Service Setup
+
+Create frontend/src/services/api.js
+
+import axios from 'axios';
+
+const API = axios.create({
+    baseURL: 'http://localhost:3000/api/notifications'
+});
+
+export default API;
+🧩 React Components
+Notification Card
+function NotificationCard({ notification, deleteNotification }) {
+
+    return (
+        <div className="bg-white p-4 rounded shadow mb-4">
+
+            <h2 className="text-xl font-bold">
+                {notification.title}
+            </h2>
+
+            <p className="text-gray-600 mt-2">
+                {notification.message}
+            </p>
+
+            <button
+                onClick={() => deleteNotification(notification._id)}
+                className="bg-red-500 text-white px-4 py-2 rounded mt-4"
+            >
+                Delete
+            </button>
+
+        </div>
+    );
+}
+
+export default NotificationCard;
+Notification Form
+import { useState } from 'react';
+
+function NotificationForm({ addNotification }) {
+
+    const [title, setTitle] = useState('');
+    const [message, setMessage] = useState('');
+
+    const handleSubmit = (e) => {
+
+        e.preventDefault();
+
+        addNotification({
+            title,
+            message
+        });
+
+        setTitle('');
+        setMessage('');
+    };
+
+    return (
+        <form
+            onSubmit={handleSubmit}
+            className="bg-white p-6 rounded shadow mb-6"
+        >
+
+            <input
+                type="text"
+                placeholder="Title"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                className="w-full border p-3 rounded mb-4"
+            />
+
+            <textarea
+                placeholder="Message"
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                className="w-full border p-3 rounded mb-4"
+            />
+
+            <button
+                type="submit"
+                className="bg-blue-500 text-white px-6 py-2 rounded"
+            >
+                Add Notification
+            </button>
+
+        </form>
+    );
+}
+
+export default NotificationForm;
+🏠 Home Page
+import { useEffect, useState } from 'react';
+
+import API from '../services/api';
+
+import NotificationCard from '../components/NotificationCard';
+
+import NotificationForm from '../components/NotificationForm';
+
+function Home() {
+
+    const [notifications, setNotifications] = useState([]);
+
+    const fetchNotifications = async () => {
+
+        try {
+
+            const response = await API.get('/all');
+
+            setNotifications(response.data);
+
+        } catch (error) {
+
+            console.log(error);
+        }
+    };
+
+    useEffect(() => {
+        fetchNotifications();
+    }, []);
+
+    const addNotification = async (data) => {
+
+        try {
+
+            await API.post('/create', data);
+
+            fetchNotifications();
+
+        } catch (error) {
+
+            console.log(error);
+        }
+    };
+
+    const deleteNotification = async (id) => {
+
+        try {
+
+            await API.delete(`/delete/${id}`);
+
+            fetchNotifications();
+
+        } catch (error) {
+
+            console.log(error);
+        }
+    };
+
+    return (
+        <div className="min-h-screen bg-gray-100 p-6">
+
+            <h1 className="text-3xl font-bold text-center mb-8">
+                Notification System
+            </h1>
+
+            <NotificationForm addNotification={addNotification} />
+
+            {
+                notifications.map((notification) => (
+                    <NotificationCard
+                        key={notification._id}
+                        notification={notification}
+                        deleteNotification={deleteNotification}
+                    />
+                ))
+            }
+
+        </div>
+    );
+}
+
+export default Home;
+▶️ Running the Backend
+npm run dev
+
+OR
+
+node server.js
+▶️ Running the Frontend
+npm run dev
+📡 API Endpoints
+Method	Endpoint	Description
+POST	/api/notifications/create	Create Notification
+GET	/api/notifications/all	Get All Notifications
+DELETE	/api/notifications/delete/:id	Delete Notification
+🌟 Features
+
+✅ Full Stack MERN Application
+✅ MongoDB Database Integration
+✅ REST API Architecture
+✅ Responsive React UI
+✅ Tailwind CSS Design
+✅ CRUD Operations
+✅ Axios API Requests
+✅ Modular Folder Structure
+✅ Real-time UI Updates
+
+🔮 Future Improvements
+Authentication System
+JWT Security
+Dark Mode
+Search Notifications
+Filter Notifications
+Real-time Notifications
+WebSocket Integration
+Push Notifications
+🧪 Testing Tools
+Postman
+Thunder Client
+MongoDB Compass
+MongoDB Atlas
+👨‍💻 Author
+
+Developed by dhanu 🚀
+
+MERN Stack Developer | Full Stack Developer
